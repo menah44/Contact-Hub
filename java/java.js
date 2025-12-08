@@ -80,13 +80,24 @@ profileImgInput.addEventListener("change", function() {
 //         ADD USER
 // =============================
 function addUser() {
-    const name = fullNameInput.value;
-    const phone = phoneNumberInput.value;
-    const email = emailInput.value;
+    const name = fullNameInput.value.trim();
+    const phone = phoneNumberInput.value.trim();
+    const email = emailInput.value.trim();
 
-    if (!nameRegex.test(name)) return;
-    if (!phoneRegex.test(phone)) return;
-    if (email && !emailRegex.test(email)) return;
+    if (!nameRegex.test(name)) {
+        Swal.fire("Error", "Invalid name", "error");
+        return;
+    }
+
+    if (!phoneRegex.test(phone)) {
+        Swal.fire("Error", "Invalid phone number", "error");
+        return;
+    }
+
+    if (email && !emailRegex.test(email)) {
+        Swal.fire("Error", "Invalid email", "error");
+        return;
+    }
 
     let user = {
         name,
@@ -106,8 +117,22 @@ function addUser() {
 
     display();
     clearForm();
-    closeModal();
+    closeModal(); 
+
+    Swal.fire({
+        title: "Added",
+        text: "Your contact has been added successfully",
+        icon: "success"
+    });
 }
+
+
+function closeModal() {
+  let modalEl = document.getElementById("staticBackdrop");
+  let modal = bootstrap.Modal.getInstance(modalEl);
+  modal.hide();
+}
+
 
 
 // =============================
@@ -338,10 +363,36 @@ function renderSideLists() {
 //          DELETE
 // =============================
 function deleteContact(index) {
-    userList.splice(index, 1);
-    localStorage.setItem("userContainer", JSON.stringify(userList));
-    display();
+
+  Swal.fire({
+    title: "Are you sure?",
+    text: "You won't be able to revert this!",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#3085d6",
+    cancelButtonColor: "#d33",
+    confirmButtonText: "Yes, delete it!"
+  }).then((result) => {
+    if (result.isConfirmed) {
+
+      // 🗑️ لو وافق نحذف الكونتاكت
+      userList.splice(index, 1);
+      localStorage.setItem("userContainer", JSON.stringify(userList));
+
+      // تحديث العرض
+      display();
+
+      // Alert بعد الحذف
+      Swal.fire({
+        title: "Deleted!",
+        text: "Contact has been deleted.",
+        icon: "success"
+      });
+    }
+  });
+
 }
+
 
 
 // =============================
@@ -398,6 +449,12 @@ function updateContact() {
     clearForm();
 
     bootstrap.Modal.getInstance(document.getElementById("staticBackdrop")).hide();
+
+        Swal.fire({
+  title: "Updated",
+  text: "Your contact has been updated succesfuly",
+  icon: "success"
+});
 }
 
 
